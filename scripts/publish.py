@@ -55,6 +55,23 @@ BLOCKED_DOMAINS = [
     "yahoo.com", "news.google.com", "theneuron.ai", "marketingprofs.com", "investinglive.com", "babypips.com",
 ]
 
+# Subscription outlets. Welcome as sources, but every story also needs a free one so the reader can check it.
+PAYWALLED_DOMAINS = [
+    "ft.com", "wsj.com", "washingtonpost.com", "nytimes.com", "bloomberg.com", "economist.com",
+    "theinformation.com", "barrons.com", "nikkei.com", "df.cl", "elmercurio.com", "theatlantic.com",
+    "newyorker.com", "lemonde.fr", "lesechos.fr", "handelsblatt.com", "telegraph.co.uk", "thetimes.co.uk",
+]
+MIN_SOURCES = 2  # distinct outlets per story (fun facts need one)
+
+
+def host_of(url):
+    url = str(url or "")
+    return url.split("/")[2].lower() if url.startswith(("http://", "https://")) and url.count("/") >= 2 else ""
+
+
+def domain_match(host, domains):
+    return any(host == d or host.endswith("." + d) for d in domains)
+
 
 def fail(msg):
     print(f"publish: {msg}", file=sys.stderr)
@@ -99,16 +116,31 @@ def validate(ed):
         context = 0
         for i, h in enumerate(hl):
             tag = f"{sid} #{i + 1}"
-            for k in ("headline", "summary", "source", "url"):
+            for k in ("headline", "summary"):
                 if not h.get(k):
                     errors.append(f"{tag}: '{k}' missing")
-            url = str(h.get("url", ""))
-            if url and not url.startswith(("http://", "https://")):
-                errors.append(f"{tag}: url must be http(s)")
-            host = url.split("/")[2].lower() if url.count("/") >= 2 else ""
-            for bad in BLOCKED_DOMAINS:
-                if host == bad or host.endswith("." + bad):
+            srcs = h.get("sources")
+            if not isinstance(srcs, list) or not srcs:
+                errors.append(f"{tag}: 'sources' must be a list of {{name, url}}, one entry per outlet")
+                srcs = []
+            hosts = []
+            for j, src in enumerate(srcs):
+                host = host_of(src.get("url"))
+                if not src.get("name") or not host:
+                    errors.append(f"{tag} source {j + 1}: needs a name and an http(s) url")
+                    continue
+                if domain_match(host, BLOCKED_DOMAINS):
                     errors.append(f"{tag}: {host} is not an acceptable source, use the original outlet")
+                src["paywall"] = domain_match(host, PAYWALLED_DOMAINS)
+                hosts.append(host[4:] if host.startswith("www.") else host)
+            need = 1 if sid == "funfacts" else MIN_SOURCES
+            if len(set(hosts)) < need:
+                errors.append(f"{tag}: compiled from {len(set(hosts))} outlet(s), need at least {need} different ones")
+            if hosts and all(domain_match(x, PAYWALLED_DOMAINS) for x in hosts):
+                errors.append(f"{tag}: every source is behind a paywall, add a free one that confirms the story")
+            # the single-source fields of the first editions are no longer used
+            h.pop("source", None)
+            h.pop("url", None)
             if sid != "funfacts" and date:
                 try:
                     pub = dt.date.fromisoformat(h.get("published", ""))

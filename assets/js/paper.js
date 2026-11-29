@@ -73,6 +73,22 @@
     if (!url) return esc(text);
     return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + "</a>";
   }
+  // Each story is compiled from several outlets; old single-source items still render.
+  function srcList(h) {
+    if (h.sources && h.sources.length) return h.sources;
+    return h.source ? [{ name: h.source, url: h.url }] : [];
+  }
+  function srcNames(h) { return srcList(h).slice(0, 2).map(function (x) { return x.name; }).join(", "); }
+  function srcLine(h) {
+    var parts = srcList(h).map(function (x) {
+      return link(x.url, x.name) + (x.paywall ? ' <span class="pw">subscription</span>' : "");
+    });
+    if (!parts.length) return "";
+    var joined = parts.length === 1 ? parts[0] : parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1];
+    return '<p class="src">' + (parts.length > 1 ? "Compiled from " : "From ") + joined +
+      (h.published ? ". " + shortDate(h.published) : "") + "</p>";
+  }
+
   function ranked(sections) {
     return sections.slice().sort(function (a, b) { return (b.weight - a.weight) || (META[a.id].order - META[b.id].order); });
   }
@@ -390,7 +406,7 @@
         '<ul class="briefs">' + rest + "</ul>";
     } else {
       var briefs = items.slice(0, 3).map(function (h) {
-        return '<li><span class="brief-hed">' + esc(h.headline) + '</span><span class="brief-src">' + esc(h.source) + "</span></li>";
+        return '<li><span class="brief-hed">' + esc(h.headline) + '</span><span class="brief-src">' + esc(srcNames(h)) + "</span></li>";
       }).join("");
       out = '<div class="stacked">' + topic + '<h2 class="hed hed-s">' + esc(s.headline) + "</h2>" + deck + '<ul class="briefs">' + briefs + "</ul></div>";
     }
@@ -463,7 +479,7 @@
   function itemBlock(ed, h, span, isLead, seed) {
     var region = [h.region, h.place].filter(Boolean).join(", ");
     var cls = isLead ? "hed-xl" : span >= 2 ? "hed-m" : "hed-s";
-    var src = '<p class="src">' + link(h.url, h.source) + (h.published ? ", " + shortDate(h.published) : "") + "</p>";
+    var src = srcLine(h);
     var text = (isLead ? '<p class="dropcap">' : "<p>") + dateline(h, true) + esc(h.summary) + "</p>";
     var fig = h.figure && span >= 2 ? figurePlaceholder(h.figure, seed) : "";
     var body = isLead && fig
