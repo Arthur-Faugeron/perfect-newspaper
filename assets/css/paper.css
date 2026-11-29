@@ -121,8 +121,7 @@ a { color: inherit; }
 .board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr));
-  gap: 1px;
-  background: var(--hair);
+  overflow: hidden;
   border-bottom: 3px double var(--navy);
   margin: 0 0 1.1rem;
 }
@@ -131,8 +130,11 @@ a { color: inherit; }
   padding: 0.45rem 0.6rem 0.5rem;
   min-width: 0;
   overflow: hidden;
+  /* each cell draws its own divider; the one at the right edge is clipped, so a short last line stays clean */
+  border-right: 1px solid var(--hair);
+  margin-right: -1px;
+  background: transparent;
 }
-.board-cell.world-first { box-shadow: inset 2px 0 0 var(--navy); }
 .board-cell a { text-decoration: none; display: block; }
 .board-label { display: block; font-family: var(--sans); font-size: 0.7rem; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .board-value {
@@ -216,7 +218,7 @@ a { color: inherit; }
 
 .body { text-align: justify; hyphens: auto; -webkit-hyphens: auto; font-size: 0.98rem; line-height: 1.55; }
 .body p { margin: 0 0 0.55rem; text-indent: 1.1em; }
-.body p:first-child { text-indent: 0; }
+.body p:first-of-type { text-indent: 0; }
 .cols-2 { column-count: 2; column-gap: calc(var(--gutter) * 2); column-rule: 1px solid var(--hair); }
 .cols-3 { column-count: 3; column-gap: calc(var(--gutter) * 2); column-rule: 1px solid var(--hair); }
 
@@ -285,6 +287,11 @@ a { color: inherit; }
 .item.stacked .kicker { text-align: center; }
 .lead-body { font-size: 1.12rem; line-height: 1.55; }
 .lead-split { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--gutter) * 2); align-items: start; }
+/* Figures sit in the text like a press photo: the copy wraps round them, so no column runs empty */
+.with-fig { display: flow-root; }
+.fig-float { float: right; width: 50%; margin: 0.15rem 0 0.6rem calc(var(--gutter) * 2); text-indent: 0; text-align: left; }
+.fig-float .figure { margin: 0; }
+.side hr { border: 0; border-top: 1px solid var(--hair); margin: 0.8rem 0; }
 
 .turn { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0 0; font-style: italic; }
 .turn a { text-decoration: none; border-bottom: 1px solid var(--hair); }
@@ -300,11 +307,13 @@ a { color: inherit; }
 }
 
 @media (max-width: 1020px) {
-  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; }
-  .cell { grid-column: span 1; padding: 0.9rem 0; border-left: 0; border-top: 1px solid var(--hair); }
-  .cell.span-3, .cell.span-4, .cell.span-5, .cell.span-6 { grid-column: span 2; }
-  .row .cell.span-1:nth-child(odd), .row .cell.span-2:nth-child(odd) { padding-right: var(--gutter); }
-  .fold .lead { order: -1; grid-column: 1 / -1; }
+  /* Two to a line, and a story left alone on its line takes the full width */
+  .row { display: flex; flex-wrap: wrap; column-gap: calc(var(--gutter) * 2); padding: 0; }
+  .cell { flex: 1 1 calc(50% - var(--gutter)); padding: 0.9rem 0 !important; border-left: 0; border-top: 1px solid var(--hair); }
+  .cell.span-3, .cell.span-4, .cell.span-5, .cell.span-6, .fold .lead { flex-basis: 100%; }
+  .cell.side { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: calc(var(--gutter) * 2); }
+  .cell.side hr { display: none; }
+  .fold .lead { order: -1; }
   .fold .rail { order: 2; }
   .cols-3 { column-count: 2; }
   .facts-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -319,8 +328,10 @@ a { color: inherit; }
   .sheet { padding: 1rem 1rem 2rem; }
   .folio { grid-template-columns: 1fr; text-align: center; gap: 0; }
   .folio span:nth-child(3) { text-align: center; }
-  .row { grid-template-columns: 1fr; }
-  .cell, .cell.span-2, .cell.span-3, .cell.span-4, .cell.span-5, .cell.span-6 { grid-column: span 1; padding: 0.9rem 0 !important; }
+  .cell { flex-basis: 100%; }
+  .cell.side { grid-template-columns: 1fr; }
+  .cell.side hr { display: block; }
+  .fig-float { float: none; width: 100%; margin: 0.3rem 0 0.8rem; }
   .cols-2, .cols-3 { column-count: 1; }
   .facts-strip { grid-template-columns: 1fr; }
   .masthead--compact { flex-direction: column; align-items: flex-start; }

@@ -129,6 +129,8 @@
   /* ---------- hand-drawn figures (rough.js) ---------- */
 
   var figCount = 0;
+  function floatFig(html) { return html ? '<div class="fig-float">' + html + "</div>" : ""; }
+
   function figurePlaceholder(fig, seed) {
     if (!fig || !window.rough) return "";
     var id = "fig" + (++figCount);
@@ -363,8 +365,7 @@
         return '<p><span class="runin">' + esc(h.headline) + ".</span> " + esc(i < 3 ? h.summary : firstSentence(h.summary)) + "</p>";
       });
       var body = fig
-        ? '<div class="lead-split"><div class="body">' + paras.slice(0, 2).join("") + "</div><div>" + figurePlaceholder(fig, seed) +
-          '<div class="body">' + paras.slice(2).join("") + "</div></div></div>"
+        ? '<div class="body with-fig">' + floatFig(figurePlaceholder(fig, seed)) + paras.join("") + "</div>"
         : '<div class="body cols-2">' + paras.join("") + "</div>";
       out = topic + '<h2 class="hed hed-xl">' + esc(s.headline) + "</h2>" + deck + body;
       return '<article class="cell lead span-' + span + '">' + out + "</article>";
@@ -377,7 +378,7 @@
         return '<p><span class="runin">' + esc(h.headline) + ".</span> " + esc(firstSentence(h.summary)) + "</p>";
       }).join("");
       out = topic + '<h2 class="hed hed-l">' + esc(s.headline) + "</h2>" + deck +
-        (fig ? '<div class="lead-split"><div class="body">' + b + "</div><div>" + figurePlaceholder(fig, seed) + "</div></div>"
+        (fig ? '<div class="body with-fig">' + floatFig(figurePlaceholder(fig, seed)) + b + "</div>"
              : '<div class="body cols-2">' + b + "</div>");
     } else if (span === 2) {
       var first = items[0];
@@ -470,7 +471,7 @@
     var text = (isLead ? '<p class="dropcap">' : "<p>") + dateline(h, true) + esc(h.summary) + "</p>";
     var fig = h.figure && span >= 2 ? figurePlaceholder(h.figure, seed) : "";
     var body = isLead && fig
-      ? '<div class="lead-split"><div><div class="body lead-body">' + text + "</div>" + src + "</div><div>" + fig + "</div></div>"
+      ? '<div class="body lead-body with-fig">' + floatFig(fig) + text + "</div>" + src
       : fig + '<div class="body' + (isLead ? " lead-body" : "") + '">' + text + "</div>" + src;
     return '<article class="cell item span-' + span + (span === 1 ? " stacked" : "") + '">' +
       (region ? '<p class="kicker">' + esc(region) + "</p>" : "") +
@@ -492,7 +493,7 @@
     var lead = items[0], leadSpan = 6, side = [];
     if (!lead.figure) { leadSpan = 4; side = items.slice(1, lead.summary.length < 500 ? 2 : 3); }
     var firstRow = '<div class="row">' + itemBlock(ed, lead, leadSpan, true, seed) +
-      (side.length ? '<div class="cell span-2">' + side.map(function (h, k) {
+      (side.length ? '<div class="cell side span-2">' + side.map(function (h, k) {
         return itemBlock(ed, h, 2, false, seed + 3 + k).replace('class="cell item span-2"', 'class="item"');
       }).join('<hr style="border:0;border-top:1px solid var(--hair);margin:0.8rem 0">') + "</div>" : "") + "</div>";
 
