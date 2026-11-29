@@ -5,10 +5,10 @@
   <title>PERFECT</title>
   <meta name="description" content="PERFECT, a daily front page compiled for Arthur Faugeron. Chile first, the world close behind.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23EAE6DC'/%3E%3Ctext x='32' y='48' font-family='Georgia,serif' font-weight='700' font-size='44' fill='%23172A3A' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23172A3A'/%3E%3Ctext x='32' y='46' font-family='Georgia,serif' font-weight='700' font-size='40' fill='%23F5F1E8' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/fonts.css">
   <link rel="stylesheet" href="assets/css/paper.css">
 </head>
@@ -16,28 +16,30 @@
   <a class="skip" href="#page">Skip to the news</a>
   <div class="sheet">
     <header class="masthead" id="masthead">
-      <div class="ear ear-left">
-        <p class="ear-motto">All the News<br>That Fits the Model</p>
-      </div>
       <h1 class="nameplate"><a href="#/" aria-label="PERFECT, front page">PERFECT</a></h1>
-      <div class="ear ear-right">
-        <p class="ear-note" id="ear"></p>
-      </div>
+      <p class="byline">
+        <a href="https://github.com/Arthur-Faugeron" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          Arthur Faugeron
+        </a>
+      </p>
     </header>
 
     <div class="folio" id="folio"></div>
     <nav class="weekbar" id="weekbar" aria-label="This week's editions"></nav>
+    <nav class="topics" id="topics" aria-label="Topics"></nav>
 
     <main id="page" tabindex="-1">
       <p class="empty">Setting type&hellip;</p>
     </main>
 
     <footer class="colophon">
-      <p>PERFECT is compiled every morning for Arthur Faugeron from public reporting. Summaries are written in our own words; each story links to the outlet that did the work. Nothing here is investment advice.</p>
+      <p>PERFECT is compiled every morning for Arthur Faugeron from public reporting. Summaries are written in our own words; each story links to the outlet that did the work. Figures are drawn by hand from the data cited under them. Nothing here is investment advice.</p>
       <p>Editions are kept from Monday to Sunday and pulped when the new week starts.</p>
     </footer>
   </div>
 
+  <script src="assets/js/rough.js"></script>
   <script src="editions/manifest.js"></script>
   <script src="assets/js/paper.js"></script>
 </body>

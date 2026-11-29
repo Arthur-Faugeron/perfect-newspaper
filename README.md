@@ -21,4 +21,4 @@ Create a repository, push this folder, and enable Pages with "GitHub Actions" as
 `.github/workflows/deploy.yml` publishes the site on every push. Note that git history keeps every
 edition ever pushed, even though the site only shows the current week.
 
-Fonts (EB Garamond, IBM Plex Sans Condensed, UnifrakturCook) are self-hosted under the SIL Open Font License.
+Fonts (Playfair Display, Source Serif 4, IBM Plex Sans, Caveat) are self-hosted under the SIL Open Font License; the hand-drawn figures use rough.js (MIT).

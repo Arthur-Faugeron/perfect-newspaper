@@ -38,6 +38,23 @@ MIN_HOTLINES = 5
 FORBIDDEN = ["\u00a7", "\u00b7", "\u2192", "\u2190", "\u2022"]  # section sign, middle dot, arrows, bullet
 FIRST_YEAR = 2026  # Vol. I
 
+# News must be recent. Older items are allowed only as context for the day's story.
+MAX_AGE_DAYS = 3        # beyond this the item counts as "context"
+HARD_MAX_AGE_DAYS = 25  # beyond this the edition is refused
+MAX_CONTEXT_ITEMS = 2   # per section
+
+# Aggregators, content farms, blogs and other weak sources. Use the original outlet.
+BLOCKED_DOMAINS = [
+    "kiosknews.app", "finscans.com", "discoveryalert.com", "wisevoter.com", "piqmarkets.com",
+    "urgent.news", "stockanalysis.com", "techenclave.com", "substack.com", "medium.com", "dev.to",
+    "prensa-latina.cu", "dropsitenews.com", "meteored.cl", "fmdos.cl", "chocale.cl", "riotimesonline.com",
+    "tunota.com", "letsdatascience.com", "unite.ai", "devdiscourse.com", "cryptobriefing.com",
+    "fourweekmba.com", "tekedia.com", "n8nlab.io", "pasqualepillitteri.it", "sovereignmagazine.com",
+    "thesiliconreview.com", "itechpost.com", "blockonomi.com", "techi.com", "streamlinefeed.co.ke",
+    "dlcompare.com", "jawapos.com", "comicbasics.com", "boxofficewatch.com", "aol.com", "msn.com",
+    "yahoo.com", "news.google.com", "theneuron.ai", "marketingprofs.com", "investinglive.com", "babypips.com",
+]
+
 
 def fail(msg):
     print(f"publish: {msg}", file=sys.stderr)
@@ -79,12 +96,49 @@ def validate(ed):
         hl = s.get("hotlines", [])
         if len(hl) < MIN_HOTLINES:
             errors.append(f"{sid}: {len(hl)} hotlines, need at least {MIN_HOTLINES}")
+        context = 0
         for i, h in enumerate(hl):
-            for k in ("headline", "summary", "source"):
+            tag = f"{sid} #{i + 1}"
+            for k in ("headline", "summary", "source", "url"):
                 if not h.get(k):
-                    errors.append(f"{sid} #{i + 1}: '{k}' missing")
-            if h.get("url") and not str(h["url"]).startswith(("http://", "https://")):
-                errors.append(f"{sid} #{i + 1}: url must be http(s)")
+                    errors.append(f"{tag}: '{k}' missing")
+            url = str(h.get("url", ""))
+            if url and not url.startswith(("http://", "https://")):
+                errors.append(f"{tag}: url must be http(s)")
+            host = url.split("/")[2].lower() if url.count("/") >= 2 else ""
+            for bad in BLOCKED_DOMAINS:
+                if host == bad or host.endswith("." + bad):
+                    errors.append(f"{tag}: {host} is not an acceptable source, use the original outlet")
+            if sid != "funfacts" and date:
+                try:
+                    pub = dt.date.fromisoformat(h.get("published", ""))
+                except ValueError:
+                    errors.append(f"{tag}: 'published' must be YYYY-MM-DD")
+                    pub = None
+                if pub:
+                    age = (date - pub).days
+                    if age < 0:
+                        errors.append(f"{tag}: published after the edition date")
+                    elif age > HARD_MAX_AGE_DAYS:
+                        errors.append(f"{tag}: {age} days old, too old for the paper")
+                    elif age > MAX_AGE_DAYS:
+                        context += 1
+            fig = h.get("figure")
+            if fig:
+                if fig.get("type") not in ("line", "bar"):
+                    errors.append(f"{tag}: figure type must be line or bar")
+                elif fig["type"] == "line" and not (fig.get("series") and fig["series"][0].get("points")):
+                    errors.append(f"{tag}: line figure needs series[0].points")
+                elif fig["type"] == "bar" and not fig.get("bars"):
+                    errors.append(f"{tag}: bar figure needs bars")
+                if not fig.get("title") or not fig.get("source"):
+                    errors.append(f"{tag}: figure needs a title and a source")
+        if context > MAX_CONTEXT_ITEMS:
+            errors.append(f"{sid}: {context} items older than {MAX_AGE_DAYS} days, at most {MAX_CONTEXT_ITEMS} allowed as context")
+
+    nfig = sum(1 for s in sections for h in s.get("hotlines", []) if h.get("figure"))
+    if nfig > 4:
+        errors.append(f"{nfig} figures, keep it to 4 at most per edition")
 
     blob = json.dumps(ed, ensure_ascii=False)
     for ch in FORBIDDEN:
@@ -159,7 +213,7 @@ def main(argv):
                 + json.dumps(ed, ensure_ascii=False) + ";"),
         encoding="utf-8")
 
-    entry = {"date": date.isoformat(), "slot": slot, "number": number,
+    entry = {"date": date.isoformat(), "slot": slot, "number": number, "published_at": ed["published_at"],
              "file": f"editions/{slot}.js",
              "lead": max(ed["sections"], key=lambda s: s["weight"])["headline"]}
     man["editions"] = [e for e in man["editions"] if e["date"] != date.isoformat()] + [entry]
