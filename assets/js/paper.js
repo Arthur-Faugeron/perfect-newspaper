@@ -80,7 +80,11 @@
   }
   function srcNames(h) { return srcList(h).slice(0, 2).map(function (x) { return x.name; }).join(", "); }
   function srcLine(h) {
-    var parts = srcList(h).map(function (x) {
+    var seen = {};
+    var parts = srcList(h).filter(function (x) {
+      var k = String(x.name).toLowerCase();
+      return seen[k] ? false : (seen[k] = true);
+    }).map(function (x) {
       return link(x.url, x.name) + (x.paywall ? ' <span class="pw">subscription</span>' : "");
     });
     if (!parts.length) return "";
@@ -503,7 +507,15 @@
       (s.deck ? '<p class="deck">' + esc(s.deck) + "</p>" : "<span></span>") + "</div>";
 
     var lead = items[0], leadSpan = 6, side = [];
-    if (!lead.figure) { leadSpan = 4; side = items.slice(1, lead.summary.length < 500 ? 2 : 3); }
+    if (!lead.figure) {
+      // The side column is half as wide, so it holds about half the text before it outgrows the lead.
+      leadSpan = 4;
+      var budget = lead.summary.length * 0.55, used = 0;
+      for (var k = 1; k < Math.min(items.length, 3); k++) {
+        if (side.length && used + items[k].summary.length > budget) break;
+        side.push(items[k]); used += items[k].summary.length;
+      }
+    }
     var firstRow = '<div class="row">' + itemBlock(ed, lead, leadSpan, true, seed) +
       (side.length ? '<div class="cell side span-2">' + side.map(function (h, k) {
         return itemBlock(ed, h, 2, false, seed + 3 + k).replace('class="cell item span-2"', 'class="item"');
