@@ -21,7 +21,7 @@
   SECTIONS.forEach(function (s, i) { s.order = i; META[s.id] = s; });
 
   var DESK = [
-    { name: "One Company A Day", url: "https://arthur-faugeron.github.io/OCAD/", data: "https://arthur-faugeron.github.io/OCAD/reports.json",
+    { name: "One Company A Day", short: "OCAD", url: "https://arthur-faugeron.github.io/OCAD/", data: "https://arthur-faugeron.github.io/OCAD/reports.json",
       what: "One institutional-grade equity report a day, across twenty-six sectors.",
       latest: function (d) { var r = d.latest; return r && { title: r.label, sub: r.series + ", " + r.dateLabel, href: "https://arthur-faugeron.github.io/OCAD/" + r.href }; } },
     { name: "Literature Review", url: "https://arthur-faugeron.github.io/literature-review/", data: "https://arthur-faugeron.github.io/literature-review/library.json",
@@ -418,26 +418,23 @@
       "</aside>";
   }
 
-  function desk() {
-    return '<section class="desk" aria-label="From the same desk"><p class="desk-label">From the same desk</p>' +
-      DESK.map(function (d, i) {
-        return '<div class="desk-item"><h2 class="desk-name"><a href="' + d.url + '" target="_blank" rel="noopener noreferrer">' + esc(d.name) + "</a></h2>" +
-          '<p class="desk-what">' + esc(d.what) + '</p><p class="desk-latest" id="desk-' + i + '"></p></div>';
-      }).join("") + "</section>";
-  }
-
   function titleCase(s) { return String(s).replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
 
-  function fillDesk() {
+  /* The two sister papers ride in the ears beside the nameplate */
+  function fillEars() {
     DESK.forEach(function (d, i) {
-      var el = document.getElementById("desk-" + i);
-      if (!el || !window.fetch) return;
+      var el = document.getElementById("ear-" + i);
+      if (!el) return;
+      el.innerHTML = '<a class="ear-name" href="' + d.url + '" target="_blank" rel="noopener noreferrer"><span class="ear-long">' + esc(d.name) + "</span>" +
+        (d.short ? '<span class="ear-short">' + esc(d.short) + "</span>" : "") + "</a>" +
+        '<p class="ear-what">' + esc(d.what) + '</p><p class="ear-latest" id="ear-latest-' + i + '"></p>';
+      if (!window.fetch) return;
       fetch(d.data, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (data) {
           var l = d.latest(data);
           if (!l) return;
-          el.innerHTML = '<span class="muted">Latest</span><a href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
-            esc(i === 0 ? titleCase(l.title) : l.title) + '</a><span class="muted">' + esc(l.sub) + "</span>";
+          document.getElementById("ear-latest-" + i).innerHTML = '<span class="muted">Latest </span><a href="' + esc(l.href) +
+            '" target="_blank" rel="noopener noreferrer">' + esc(i === 0 ? titleCase(l.title) : l.title) + "</a>";
         }).catch(function () { /* keep the static description */ });
     });
   }
@@ -456,9 +453,8 @@
     var rows = pack(rest, seed, function (s) { return s.weight; }).map(function (row, ri) {
       return '<div class="row">' + row.map(function (c, ci) { return storyBlock(ed, c.item, c.span, null, seed + 10 * ri + ci + 2); }).join("") + "</div>";
     }).join("");
-    page.innerHTML = renderBoard(ed.markets) + fold + rows + desk();
+    page.innerHTML = renderBoard(ed.markets) + fold + rows;
     hydrateFigures();
-    fillDesk();
     document.title = "PERFECT, " + longDate(ed.date);
   }
 
@@ -542,5 +538,6 @@
   }
 
   window.addEventListener("hashchange", route);
+  fillEars();
   route();
 })();
