@@ -2,8 +2,9 @@
 
 A personal daily newspaper. Chile first, the world close behind.
 
-Each morning a scheduled run researches the news, writes `drafts/incoming.json` and runs
+Each evening at 20:05 a scheduled run researches the news, writes `drafts/incoming.json` and runs
 `python3 scripts/publish.py`, which validates it and writes the day's edition into `editions/`.
+Arthur then commits and pushes the folder; GitHub Pages redeploys on every push.
 `index.html` renders the front page and ten section pages from those files. Open it straight from disk
 or serve it from GitHub Pages.
 
