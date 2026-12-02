@@ -1,5 +1,5 @@
 {
-  "issue_counter": 3,
+  "issue_counter": 4,
   "week_start": "2026-11-30",
   "editions": [
     {
@@ -17,7 +17,15 @@
       "published_at": "2026-12-01T23:31:05",
       "file": "editions/tuesday.js",
       "lead": "Costa Quits the Central Bank as the Economy Shrinks Again"
+    },
+    {
+      "date": "2026-12-02",
+      "slot": "wednesday",
+      "number": 4,
+      "published_at": "2026-12-02T11:13:41",
+      "file": "editions/wednesday.js",
+      "lead": "Kast Shops for a Central Banker While the Economy Stalls"
     }
   ],
-  "latest": "2026-12-01"
+  "latest": "2026-12-02"
 }
