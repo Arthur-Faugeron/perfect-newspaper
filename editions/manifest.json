@@ -1,5 +1,5 @@
 {
-  "issue_counter": 8,
+  "issue_counter": 9,
   "week_start": "2026-12-07",
   "editions": [
     {
@@ -9,7 +9,15 @@
       "published_at": "2026-12-07T22:56:22",
       "file": "editions/monday.js",
       "lead": "Inflation Climbs to 4.8% and Puts the Central Bank on the Spot"
+    },
+    {
+      "date": "2026-12-08",
+      "slot": "tuesday",
+      "number": 9,
+      "published_at": "2026-12-08T12:22:39",
+      "file": "editions/tuesday.js",
+      "lead": "Recession Gets A Number"
     }
   ],
-  "latest": "2026-12-07"
+  "latest": "2026-12-08"
 }
