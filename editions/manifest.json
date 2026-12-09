@@ -1,5 +1,5 @@
 {
-  "issue_counter": 9,
+  "issue_counter": 10,
   "week_start": "2026-12-07",
   "editions": [
     {
@@ -17,7 +17,15 @@
       "published_at": "2026-12-08T12:22:39",
       "file": "editions/tuesday.js",
       "lead": "Recession Gets A Number"
+    },
+    {
+      "date": "2026-12-09",
+      "slot": "wednesday",
+      "number": 10,
+      "published_at": "2026-12-09T18:43:36",
+      "file": "editions/wednesday.js",
+      "lead": "Ottawa Hikes, Washington Next, Santiago Takes Notes"
     }
   ],
-  "latest": "2026-12-08"
+  "latest": "2026-12-09"
 }
